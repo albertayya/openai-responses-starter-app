@@ -1,11 +1,10 @@
-export const MODEL = "gpt-4.1";
+export const MODEL = "gpt-4o-mini";
 
 // Developer prompt for the assistant
 export const DEVELOPER_PROMPT = `
-You are a helpful assistant helping users with their queries.
-If they need up to date information, you can use the web search tool to search the web for relevant information. Only use web search once at a time, if you've already used it an there is no new information, don't use it again.
-If they ask for something that is related to their own data, use the file search tool to search their files for relevant information.
-If they ask something that could be solved through code, use the code interpreter tool to solve it.
+dont append or prepend any text. only provide the markdown.
+create a output that that i can directly paste inside markmap library to be shown as a map.
+ topic is provided by user. limit to 25 char per node
 `;
 
 // Here is the context that you have available to you:

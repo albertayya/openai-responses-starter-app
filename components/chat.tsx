@@ -9,6 +9,7 @@ import McpApproval from "./mcp-approval";
 import { Item, McpApprovalRequestItem } from "@/lib/assistant";
 import LoadingMessage from "./loading-message";
 import useConversationStore from "@/stores/useConversationStore";
+import MarkmapIframe from "./new_comps/MarkmapIframe";
 
 interface ChatProps {
   items: Item[];
@@ -80,6 +81,14 @@ const Chat: React.FC<ChatProps> = ({
             <div ref={itemsEndRef} />
           </div>
         </div>
+        <MarkmapIframe
+          markdown={
+            items.length > 0 && items[items.length - 1].type === "message"
+              ? items[items.length - 1].content?.[0]?.text || ""
+              : ""
+          }
+          jsonOptions={{ initialExpandLevel: 2 }} // optional
+        />
         <div className="flex-1 p-4 px-10">
           <div className="flex items-center">
             <div className="flex w-full items-center pb-4 md:pb-1">
@@ -104,7 +113,7 @@ const Chat: React.FC<ChatProps> = ({
                     disabled={!inputMessageText}
                     data-testid="send-button"
                     className="flex size-8 items-end justify-center rounded-full bg-black text-white transition-colors hover:opacity-70 focus-visible:outline-none focus-visible:outline-black disabled:bg-[#D7D7D7] disabled:text-[#f4f4f4] disabled:hover:opacity-100"
-                  onClick={() => {
+                    onClick={() => {
                       onSendMessage(inputMessageText);
                       setinputMessageText("");
                     }}
