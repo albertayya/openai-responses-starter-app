@@ -144,6 +144,7 @@ export const processMessages = async () => {
   } = useConversationStore.getState();
 
   const tools = getTools();
+  console.log({ conversationItems: JSON.parse(JSON.stringify(conversationItems)) });
   const allConversationItems = [
     // Adding developer prompt as first item in the conversation
     {
