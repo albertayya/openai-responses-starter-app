@@ -1,4 +1,8 @@
-export const MODEL = "gpt-4o-mini";
+// Prefer server env var, fallback to public, then default to GPT-5
+export const MODEL =
+  (process.env.OPENAI_MODEL as string) ||
+  (process.env.NEXT_PUBLIC_OPENAI_MODEL as string) ||
+  "gpt-5";
 
 // Developer prompt for the assistant
 export const DEVELOPER_PROMPT = `
@@ -19,3 +23,7 @@ export const defaultVectorStore = {
   id: "",
   name: "Example",
 };
+
+// Optional sticky project context (prepended to every turn as a system message)
+export const PROJECT_CONTEXT =
+  (process.env.NEXT_PUBLIC_PROJECT_CONTEXT as string) || "";

@@ -1,4 +1,4 @@
-import { DEVELOPER_PROMPT } from "@/config/constants";
+import { DEVELOPER_PROMPT, PROJECT_CONTEXT } from "@/config/constants";
 import { parse } from "partial-json";
 import { handleTool } from "@/lib/tools/tools-handling";
 import useConversationStore from "@/stores/useConversationStore";
@@ -144,8 +144,16 @@ export const processMessages = async () => {
   } = useConversationStore.getState();
 
   const tools = getTools();
+  const contextItems = PROJECT_CONTEXT
+    ? [
+        {
+          role: "system",
+          content: PROJECT_CONTEXT,
+        },
+      ]
+    : [];
   const allConversationItems = [
-    // Adding developer prompt as first item in the conversation
+    ...contextItems,
     {
       role: "developer",
       content: DEVELOPER_PROMPT,
