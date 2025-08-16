@@ -1,15 +1,20 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import ToolCall from "./tool-call";
-import Message from "./message";
-import Annotations from "./annotations";
-import McpToolsList from "./mcp-tools-list";
-import McpApproval from "./mcp-approval";
-import { Item, McpApprovalRequestItem } from "@/lib/assistant";
-import LoadingMessage from "./loading-message";
-import useConversationStore from "@/stores/useConversationStore";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+} from "react";
+import { Item } from "@/lib/assistant";
 import MarkmapIframe from "./new_comps/MarkmapIframe";
+
+// app/page.tsx (or wherever)
+import dynamic from "next/dynamic";
+const MindMapFlow = dynamic(() => import("./new_comps/ReactFlow"), {
+  ssr: false,
+});
 
 interface ChatProps {
   items: Item[];
@@ -26,7 +31,25 @@ const Chat: React.FC<ChatProps> = ({
   const [inputMessageText, setinputMessageText] = useState<string>("");
   // This state is used to provide better user experience for non-English IMEs such as Japanese
   const [isComposing, setIsComposing] = useState(false);
-  const { isAssistantLoading } = useConversationStore();
+
+  // Memoize the markdown content to prevent unnecessary re-renders and flickering
+  const lastMessageMarkdown = useMemo(() => {
+    if (items.length > 0) {
+      const lastItem = items[items.length - 1];
+      if (lastItem.type === "message" && lastItem.content?.[0]?.text) {
+        return lastItem.content[0].text;
+      }
+    }
+    return "";
+  }, [items]);
+
+  // Use a stable key to prevent iframe recreation
+  const markmapKey = useMemo(() => {
+    return `markmap-${lastMessageMarkdown.length}-${lastMessageMarkdown.slice(
+      0,
+      50
+    )}`;
+  }, [lastMessageMarkdown]);
 
   const scrollToBottom = () => {
     itemsEndRef.current?.scrollIntoView({ behavior: "instant" });
@@ -52,14 +75,26 @@ const Chat: React.FC<ChatProps> = ({
       {/* Mind Map - Takes most of the screen */}
       <div className="flex-1 min-h-0 w-full h-full overflow-hidden">
         <div className="w-full h-full">
-          <MarkmapIframe
+          {/* <MindMapFlow
             markdown={
               items.length > 0 && items[items.length - 1].type === "message"
                 ? items[items.length - 1].content?.[0]?.text || ""
                 : ""
             }
+          /> */}
+          <MarkmapIframe
+            key={markmapKey}
+            markdown={lastMessageMarkdown}
             height="100%"
-            jsonOptions={{ initialExpandLevel: 2 }}
+            jsonOptions={{
+              initialExpandLevel: 2,
+              maxWidth: 300,
+              spacingVertical: 10,
+              spacingHorizontal: 80,
+              autoFit: true,
+              pan: true,
+              zoom: true,
+            }}
           />
         </div>
       </div>
